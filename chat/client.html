@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>WebSocket Chat</title>
+</head>
+<body>
+  <h3>Chat App</h3>
+  <input type="number" id="user_id" placeholder="Your User ID" />
+  <button onclick="register()">Register</button>
+  <br><br>
+  <input type="number" id="to_id" placeholder="Send to User ID (or leave blank)" />
+  <input type="text" id="message" placeholder="Type your message" />
+  <button onclick="sendMessage()">Send</button>
+  <ul id="chat_box"></ul>
+  <script>
+    let socket = new WebSocket("ws://localhost:8080");
+    let userId = null;
+
+    socket.onmessage = function(event) {
+      const data = JSON.parse(event.data);
+      const item = document.createElement('li');
+      item.textContent = "From " + data.from + ": " + data.message;
+      document.getElementById('chat_box').appendChild(item);
+    };
+
+    function register() {
+      userId = document.getElementById("user_id").value;
+      socket.send(JSON.stringify({ type: "register", user_id: userId }));
+    }
+
+    function sendMessage() {
+      const to = document.getElementById("to_id").value;
+      const msg = document.getElementById("message").value;
+
+      const payload = {
+        sender_id: userId,
+        message: msg
+      };
+
+      if (to) {
+        payload.receiver_id = to;
+      } else {
+        // example group (hardcoded for now)
+        payload.group_ids = [2, 3, 4];
+      }
+
+      socket.send(JSON.stringify(payload));
+    }
+  </script>
+</body>
+</html>

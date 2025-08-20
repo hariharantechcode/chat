@@ -1,0 +1,6 @@
+{
+    "require": {
+        "cboden/ratchet": "^0.4.4",
+        "php-amqplib/php-amqplib": "^3.7"
+    }
+}
